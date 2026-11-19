@@ -4,9 +4,15 @@ on:
   push:
     tags:
       - 'v[0-9]*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, for example v1.0.5
+        required: true
+        type: string
 
 concurrency:
-  group: android-release-${{ github.ref }}
+  group: android-release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -15,10 +21,22 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Validate release tag
+        shell: bash
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9][A-Za-z0-9._+-]*$ ]] ||
+             ! git check-ref-format "refs/tags/$RELEASE_TAG"; then
+            echo "::error::Enter an existing version tag such as v1.0.5."
+            exit 1
+          fi
+
       - name: Check out the tagged source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
           persist-credentials: false
 
       - name: Set up JDK 17
@@ -60,17 +78,17 @@ jobs:
           set -euo pipefail
           output=app/build/outputs/apk/release
           version=$(jq -er '.elements[0].versionName' "$output/output-metadata.json")
-          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::Release tag $GITHUB_REF_NAME must match the APK version v$version."
+          if [[ "$RELEASE_TAG" != "v$version" ]]; then
+            echo "::error::Release tag $RELEASE_TAG must match the APK version v$version."
             exit 1
           fi
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$output/app-release.apk"
-          cp "$output/app-release.apk" "$RUNNER_TEMP/PlayStoreUpdater-$GITHUB_REF_NAME.apk"
+          cp "$output/app-release.apk" "$RUNNER_TEMP/PlayStoreUpdater-$RELEASE_TAG.apk"
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/PlayStoreUpdater-$GITHUB_REF_NAME.apk" \
-            --verify-tag --generate-notes --title "Play 商店更新 $GITHUB_REF_NAME"
+          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/PlayStoreUpdater-$RELEASE_TAG.apk" \
+            --verify-tag --generate-notes --title "Play 商店更新 $RELEASE_TAG"

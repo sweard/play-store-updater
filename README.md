@@ -55,4 +55,10 @@ git tag v1.0.5
 git push origin v1.0.5
 ```
 
+如果标签已经推送，在 GitHub Actions 打开 **Publish Android release**，从默认分支运行工作流并输入标签名。也可以在项目根目录运行以下命令。
+
+```bash
+gh workflow run release.yml --ref master -f tag=v1.0.5
+```
+
 工作流会构建并校验签名后的 R8 APK，创建带发布说明的 GitHub Release，并附上 `PlayStoreUpdater-v1.0.5.apk`。
