@@ -1,0 +1,41 @@
+.gitignore
+  s_bfd763a3304793::t_b04be3da3e827d 1-3
+app/build.gradle
+  s_bfd763a3304793::t_c0a86ec91b0bfc 1-29
+app/src/main/AndroidManifest.xml
+  s_bfd763a3304793::t_7fe5904715d9ed 1-26
+app/src/main/java/dev/sbwoan/playstoreupdater/InstallReceiver.java
+  s_bfd763a3304793::t_471cb27b5cbc44 1-41
+app/src/main/java/dev/sbwoan/playstoreupdater/MainActivity.java
+  s_bfd763a3304793::t_c45b9ff0f6963e 1-501
+app/src/main/java/dev/sbwoan/playstoreupdater/PlayBundle.java
+  s_bfd763a3304793::t_1aefe3d6ec97ff 1-250
+app/src/main/res/drawable/ic_updater.xml
+  s_bfd763a3304793::t_bc3517d9586ce8 1-6
+app/src/main/res/values/styles.xml
+  s_bfd763a3304793::t_80442ac60920cd 1-9
+gradle/wrapper/gradle-wrapper.properties
+  s_bfd763a3304793::t_8d3128fede7e30 1-7
+gradlew
+  s_bfd763a3304793::t_e968cf7c1c24bc 1-251
+gradlew.bat
+  s_bfd763a3304793::t_6257d52906672d 1-94
+settings.gradle
+  s_bfd763a3304793::t_905b73380d7947 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "88057ca50cf9f02e5bf9ff67a9fe6d9a5b1dcbe9",
+  "prompts": {},
+  "sessions": {
+    "s_bfd763a3304793": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1be37-59db-7f02-824e-316e018f58a0",
+        "model": "unknown"
+      },
+      "human_author": "fangjian <fangjian@wondertechlabs.com>"
+    }
+  }
+}
