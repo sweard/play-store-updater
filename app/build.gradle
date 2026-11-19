@@ -4,6 +4,8 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose' version '2.2.21'
 }
 
+def releaseKeystore = providers.environmentVariable('ANDROID_RELEASE_KEYSTORE').orNull
+
 android {
     namespace 'dev.zole.playstoreupdater'
     compileSdk 36
@@ -16,9 +18,19 @@ android {
         versionName '1.0.5'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
+    signingConfigs {
+        if (releaseKeystore) {
+            distribution {
+                storeFile file(releaseKeystore)
+                storePassword providers.environmentVariable('ANDROID_RELEASE_STORE_PASSWORD').get()
+                keyAlias providers.environmentVariable('ANDROID_RELEASE_KEY_ALIAS').get()
+                keyPassword providers.environmentVariable('ANDROID_RELEASE_KEY_PASSWORD').get()
+            }
+        }
+    }
     buildTypes {
         release {
-            signingConfig signingConfigs.debug
+            signingConfig(releaseKeystore ? signingConfigs.distribution : signingConfigs.debug)
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
         }

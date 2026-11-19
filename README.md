@@ -33,4 +33,26 @@ Google Play 商店的包名为 `com.android.vending`。安装后能否登录和�
 
 生成的 APK 位于 `app/build/outputs/apk/release/app-release.apk`。工具包名为 `dev.zole.playstoreupdater`，Release 已开启 R8 代码裁剪。
 
-当前构建使用本机调试密钥签名。覆盖安装已有工具时，两个 APK 的签名需要一致。
+本地默认使用调试密钥签名。覆盖安装已有工具时，两个 APK 的签名需要一致。
+
+## 发布到 GitHub
+
+在仓库的 **Settings → Secrets and variables → Actions** 添加以下仓库 Secrets。
+
+| Secret | 内容 |
+| --- | --- |
+| `ANDROID_RELEASE_KEYSTORE_BASE64` | 发布密钥文件的 Base64，可用 `base64 < release.jks \| tr -d '\n'` 转换 |
+| `ANDROID_RELEASE_STORE_PASSWORD` | 密钥库密码 |
+| `ANDROID_RELEASE_KEY_ALIAS` | 发布签名的密钥别名 |
+| `ANDROID_RELEASE_KEY_PASSWORD` | 发布签名的密钥密码 |
+
+后续版本请沿用同一个发布签名密钥。发布签名与之前安装的本地调试版签名不同时，Android 会拒绝覆盖安装。
+
+将发布所需改动提交到 GitHub 后，推送与 `app/build.gradle` 中 `versionName` 对应的标签。例如版本为 `1.0.5` 时运行如下命令。
+
+```bash
+git tag v1.0.5
+git push origin v1.0.5
+```
+
+工作流会构建并校验签名后的 R8 APK，创建带发布说明的 GitHub Release，并附上 `PlayStoreUpdater-v1.0.5.apk`。
