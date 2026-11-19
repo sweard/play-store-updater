@@ -1,0 +1,26 @@
+README.md
+  s_31417a562ddb86::t_edcd6297e2bdb7 36-58
+.github/workflows/release.yml
+  s_31417a562ddb86::t_519f8fb5748ccb 44
+  s_31417a562ddb86::t_edcd6297e2bdb7 1-43,45-76
+app/build.gradle
+  s_31417a562ddb86::t_519f8fb5748ccb 33
+  s_31417a562ddb86::t_edcd6297e2bdb7 7-8,21-29
+  s_31417a562ddb86::t_bdc248c318c4c9 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fbf64b017bb3aedec1f33105e2b31f472f5b66df",
+  "prompts": {},
+  "sessions": {
+    "s_31417a562ddb86": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1be37-59db-7f02-824e-316e018f58a0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "fangjian <fangjian@wondertechlabs.com>"
+    }
+  }
+}
