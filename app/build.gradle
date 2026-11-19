@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'dev.sbwoan.playstoreupdater'
+    namespace 'dev.zole.playstoreupdater'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'dev.sbwoan.playstoreupdater'
+        applicationId 'dev.zole.playstoreupdater'
         minSdk 28
         targetSdk 36
         versionCode 5

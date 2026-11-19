@@ -1,4 +1,4 @@
-package dev.sbwoan.playstoreupdater;
+package dev.zole.playstoreupdater;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

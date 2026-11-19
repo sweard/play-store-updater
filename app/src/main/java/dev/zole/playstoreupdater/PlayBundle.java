@@ -1,4 +1,4 @@
-package dev.sbwoan.playstoreupdater;
+package dev.zole.playstoreupdater;
 
 import android.app.PendingIntent;
 import android.content.Context;
@@ -35,7 +35,7 @@ import java.util.zip.ZipFile;
 
 final class PlayBundle {
     static final String PACKAGE = "com.android.vending";
-    static final String INSTALL_RESULT = "dev.sbwoan.playstoreupdater.INSTALL_RESULT";
+    static final String INSTALL_RESULT = "dev.zole.playstoreupdater.INSTALL_RESULT";
     static final String PREFS = "updates";
     static final String SESSION_ID = "session_id";
     static final String INSTALL_VERSION = "install_version";
