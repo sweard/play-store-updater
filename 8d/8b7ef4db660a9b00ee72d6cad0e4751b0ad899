@@ -1,0 +1,21 @@
+README.md
+  s_31417a562ddb86::t_7e80d2832a9a4c 58-63
+.github/workflows/release.yml
+  s_31417a562ddb86::t_7e80d2832a9a4c 7-12,15,24-25,27-35,39,81-82,86,93-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8d8b7ef4db660a9b00ee72d6cad0e4751b0ad899",
+  "prompts": {},
+  "sessions": {
+    "s_31417a562ddb86": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1be37-59db-7f02-824e-316e018f58a0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "fangjian <fangjian@wondertechlabs.com>"
+    }
+  }
+}
