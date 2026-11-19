@@ -1,0 +1,19 @@
+.github/workflows/release.yml
+  s_31417a562ddb86::t_77293320311226 50-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "55df080034823df0df3201fbe4d69ab4a7e3cb95",
+  "prompts": {},
+  "sessions": {
+    "s_31417a562ddb86": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1be37-59db-7f02-824e-316e018f58a0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "fangjian <fangjian@wondertechlabs.com>"
+    }
+  }
+}
