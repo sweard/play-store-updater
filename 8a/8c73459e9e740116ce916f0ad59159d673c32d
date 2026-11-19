@@ -1,0 +1,28 @@
+app/src/main/java/dev/zole/playstoreupdater/MirrorClient.java
+  s_31417a562ddb86::t_6c25945a5aefe1 1-283
+app/src/main/java/dev/zole/playstoreupdater/InstallReceiver.java
+  s_31417a562ddb86::t_6c25945a5aefe1 1-41
+app/build.gradle
+  s_31417a562ddb86::t_6c25945a5aefe1 6
+  s_31417a562ddb86::t_877b5fe78f2b26 10
+app/src/main/java/dev/zole/playstoreupdater/PlayBundle.java
+  s_31417a562ddb86::t_6c25945a5aefe1 1-250
+app/src/main/java/dev/zole/playstoreupdater/MainActivity.java
+  s_31417a562ddb86::t_6c25945a5aefe1 1-501
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8a8c73459e9e740116ce916f0ad59159d673c32d",
+  "prompts": {},
+  "sessions": {
+    "s_31417a562ddb86": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1be37-59db-7f02-824e-316e018f58a0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "fangjian <fangjian@wondertechlabs.com>"
+    }
+  }
+}
