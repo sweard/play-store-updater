@@ -1,0 +1,36 @@
+# Play 商店更新
+
+面向国区 Android 系统的 Google Play 商店安装与更新工具。它读取本机的系统版本、CPU 架构和 Google Play 商店版本，从 APKMirror 获取适合本机的 APKM，并交由 Android 系统安装器安装。
+
+## 使用方法
+
+1. 安装并打开本工具。工具支持 Android 9（API 28）及以上。
+2. 已安装 Google Play 商店时，点击 **检查并下载更新**。首次安装时，点击 **检查并下载安装包**。
+3. 下载和校验完成后，点击 **安装更新** 或 **安装 Google Play**，然后在系统界面确认。首次使用时，Android 可能会要求为本工具开启「允许从此来源安装应用」。
+
+在线检查和下载需要设备能够访问 APKMirror。已有 APKM 时，也可以点击 **导入 APKM 文件** 并选取本地文件。
+
+Google Play 商店的包名为 `com.android.vending`。安装后能否登录和正常使用，取决于设备本身的 Google Play 服务和系统兼容性。
+
+## 选包规则
+
+1. 从 APKMirror 的 Google Play Store 列表取最高的发布版本。
+2. 在该发布版中筛选普通 Android 设备的 `[0]` 变体。变体必须是 `BUNDLE`，仅包含设备首选 ABI，且最低 Android API 小于或等于本机 API。
+3. 优先选最低 Android API 最高的兼容变体。最低 API 相同时，选 `versionCode` 最大的变体。
+4. 已安装商店时，仅下载 `versionCode` 更高的包。最新版缺少兼容变体时，工具会提示没有适合本机的 APKM。[APKMirror 版本列表](https://www.apkmirror.com/apk/google-inc/google-play-store/)
+
+安装前会校验包名、版本代码、最低 API、架构和签名。首次安装会核对 Google Play 的签名证书链，更新时会检查与本机已装商店的签名兼容性。
+
+下载文件保存在工具的私有目录。安装成功后清理 APKM，取消安装时保留文件供重试。
+
+## 本地构建
+
+项目使用 Kotlin 和 Jetpack Compose。使用 JDK 17 构建，并安装 Android SDK Platform 36。配置好 SDK 后，在项目根目录运行以下命令。
+
+```bash
+./gradlew :app:assembleRelease
+```
+
+生成的 APK 位于 `app/build/outputs/apk/release/app-release.apk`。工具包名为 `dev.zole.playstoreupdater`，Release 已开启 R8 代码裁剪。
+
+当前构建使用本机调试密钥签名。覆盖安装已有工具时，两个 APK 的签名需要一致。
