@@ -1,0 +1,53 @@
+app/build.gradle
+  s_31417a562ddb86::t_6db5b1f149b21f 17-18,44,57,66
+app/src/main/AndroidManifest.xml
+  s_31417a562ddb86::t_6db5b1f149b21f 24-32
+app/src/main/kotlin/dev/zole/playstoreupdater/SelfUpdate.kt
+  s_bfd763a3304793::t_024738f2c3d271 1-11,13-19,21-22,35-37,42-48,59-64,66-72,74-82,89-90,92-94,96,98-100,103-118,120-126
+  s_bfd763a3304793::t_21b04e78c9a286 12,20,23-34,38-41,49-58,65,73,83-88,91,95,97,101-102,119
+app/src/main/kotlin/dev/zole/playstoreupdater/UpdaterScreen.kt
+  s_bfd763a3304793::t_21b04e78c9a286 54
+  s_31417a562ddb86::t_2c24c991b26b27 4,6,18,20,29,53,55,94-96,101-129,137-146,266-268
+  s_31417a562ddb86::t_a269035a680288 3,180,188,219-220,226,229-235,241,246
+app/src/androidTest/kotlin/dev/zole/playstoreupdater/UpdaterScreenTest.kt
+  s_31417a562ddb86::t_2c24c991b26b27 21,34-36,40,44,64-66,69
+app/src/main/res/xml/update_paths.xml
+  s_31417a562ddb86::t_6db5b1f149b21f 1-3
+.github/workflows/release.yml
+  s_31417a562ddb86::t_706f8a2e63b74b 5-6,21,24-26,28-36,38-62,65,67-77,80,128-131,133,143-146,149
+  s_bfd763a3304793::t_21b04e78c9a286 116,134-136,147-148
+  s_31417a562ddb86::t_8894bdc90efd4c 132
+app/src/main/kotlin/dev/zole/playstoreupdater/MainActivity.kt
+  s_31417a562ddb86::t_2c24c991b26b27 40-49,79-81,104-110,112-137,139-167
+  s_bfd763a3304793::t_21b04e78c9a286 111,138
+  s_31417a562ddb86::t_a80c332471a638 168
+README.md
+  s_31417a562ddb86::t_706f8a2e63b74b 15-16,18,55,57,62
+  s_bfd763a3304793::t_21b04e78c9a286 17,65
+app/src/test/kotlin/dev/zole/playstoreupdater/SelfUpdateTest.kt
+  s_bfd763a3304793::t_21b04e78c9a286 1-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4041d4ccf22569ad4827af3dfcf1dc80b5a2a9d2",
+  "prompts": {},
+  "sessions": {
+    "s_31417a562ddb86": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1be37-59db-7f02-824e-316e018f58a0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "fangjian <fangjian@wondertechlabs.com>"
+    },
+    "s_bfd763a3304793": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1be37-59db-7f02-824e-316e018f58a0",
+        "model": "unknown"
+      },
+      "human_author": "fangjian <fangjian@wondertechlabs.com>"
+    }
+  }
+}
