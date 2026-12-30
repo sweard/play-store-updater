@@ -1,0 +1,46 @@
+app/src/main/kotlin/dev/zole/playstoreupdater/SelfUpdate.kt
+  s_31417a562ddb86::t_776e4571c73ecf 171-174
+  s_31417a562ddb86::t_f3d79003250157 14,84-139,145,147,155,157-162
+app/src/main/kotlin/dev/zole/playstoreupdater/UpdaterScreen.kt
+  s_31417a562ddb86::t_f3d79003250157 56,122-124
+  s_31417a562ddb86::t_776e4571c73ecf 104,111-116,125-126
+README.md
+  s_bfd763a3304793::t_f40582a955dceb 64,67
+  s_31417a562ddb86::t_f3d79003250157 19-20
+app/src/main/AndroidManifest.xml
+  s_31417a562ddb86::t_f3d79003250157 33-37
+app/build.gradle
+  s_bfd763a3304793::t_f40582a955dceb 17-18
+app/src/main/kotlin/dev/zole/playstoreupdater/MainActivity.kt
+  s_31417a562ddb86::t_f3d79003250157 66-69,112-117,119-125,150-151,154
+app/src/main/kotlin/dev/zole/playstoreupdater/InstallReceiver.kt
+  s_31417a562ddb86::t_f3d79003250157 13-23
+app/src/androidTest/kotlin/dev/zole/playstoreupdater/UpdaterScreenTest.kt
+  s_31417a562ddb86::t_776e4571c73ecf 3,9,13,53-80
+  s_31417a562ddb86::t_6c859129f1ca8b 81-85
+  s_bfd763a3304793::t_cf589f2ab30781 86-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "62706df823d5a875935d6c4b78649df58d7f5850",
+  "prompts": {},
+  "sessions": {
+    "s_31417a562ddb86": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1be37-59db-7f02-824e-316e018f58a0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "fangjian <fangjian@wondertechlabs.com>"
+    },
+    "s_bfd763a3304793": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1be37-59db-7f02-824e-316e018f58a0",
+        "model": "unknown"
+      },
+      "human_author": "fangjian <fangjian@wondertechlabs.com>"
+    }
+  }
+}
