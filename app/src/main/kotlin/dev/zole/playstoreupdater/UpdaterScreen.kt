@@ -53,6 +53,7 @@ internal data class UpdaterScreenState(
     val toolMessage: String? = null,
     val toolRelease: String? = null,
     val toolBusy: Boolean = false,
+    val toolCached: Boolean = false,
 )
 
 private val updaterColors = lightColorScheme(
@@ -100,24 +101,29 @@ internal fun UpdaterScreen(
         val text = MaterialTheme.typography
         state.toolMessage?.let { message ->
             AlertDialog(
+                modifier = Modifier.fillMaxWidth(),
                 onDismissRequest = { if (!state.toolBusy) onDismissTool() },
                 title = { Text("检查工具更新") },
                 text = {
                     Column {
                         Text("当前工具版本 v${BuildConfig.VERSION_NAME}", style = text.bodySmall)
                         Spacer(Modifier.height(8.dp))
-                        Text(message)
-                        if (state.toolBusy) {
-                            Spacer(Modifier.height(12.dp))
-                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                            Text(message)
+                            if (state.toolBusy) {
+                                Spacer(Modifier.height(8.dp))
+                                LinearProgressIndicator(Modifier.fillMaxWidth())
+                            }
                         }
                     }
                 },
                 confirmButton = {
                     if (!state.toolBusy && state.toolRelease != null) {
-                        TextButton(onClick = onDownloadTool) { Text("下载并安装") }
-                    } else if (!state.toolBusy) {
-                        TextButton(onClick = onDismissTool) { Text("关闭") }
+                        TextButton(onClick = onDownloadTool) {
+                            Text(if (state.toolCached) "重新安装" else "下载并安装")
+                        }
+                    } else {
+                        TextButton(onClick = onDismissTool, enabled = !state.toolBusy) { Text("关闭") }
                     }
                 },
                 dismissButton = {

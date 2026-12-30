@@ -10,6 +10,17 @@ import android.util.Log
 class InstallReceiver : BroadcastReceiver() {
     @Suppress("DEPRECATION")
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            val pending = goAsync()
+            Thread {
+                try {
+                    SelfUpdate.cleanInstalled(context.applicationContext)
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
         if (intent.action != PlayBundle.INSTALL_RESULT) return
         val prefs = context.getSharedPreferences(PlayBundle.PREFS, Context.MODE_PRIVATE)
         val sessionId = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)

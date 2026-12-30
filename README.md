@@ -16,6 +16,8 @@ Google Play 商店的包名为 `com.android.vending`。安装后能否登录和�
 
 点击首页右上角的 **检查工具更新**，从 [GitHub Releases](https://github.com/sweard/play-store-updater/releases/latest) 查询本工具的最新正式版。发现新版本后，点击 **下载并安装**。工具会核对 APK 的 SHA-256、包名、版本、最低系统要求和签名，再由 Android 系统弹出安装确认界面。
 
+工具升级成功后会自动清理自身的 APK。取消安装后，再次点击 **检查工具更新 → 重新安装** 即可复用缓存。若系统已回收缓存或校验失败，工具会重新下载。
+
 ## 选包规则
 
 1. 从 APKMirror 的 Google Play Store 列表取最高的发布版本。
@@ -59,7 +61,7 @@ Google Play 商店的包名为 `com.android.vending`。安装后能否登录和�
 如果标签已经推送，在 GitHub Actions 打开 **Publish Android release**，从默认分支运行工作流并输入标签名。也可以在项目根目录运行以下命令。
 
 ```bash
-gh workflow run release.yml --ref master -f tag=v1.0.6
+gh workflow run release.yml --ref master -f tag=v1.0.7
 ```
 
-工作流会构建并校验签名后的 R8 APK，创建带发布说明的 GitHub Release，并附上 `PlayStoreUpdater-v1.0.6.apk` 和供应用内更新校验的同名 `.sha256` 文件。
+工作流会构建并校验签名后的 R8 APK，创建带发布说明的 GitHub Release，并附上 `PlayStoreUpdater-v1.0.7.apk` 和供应用内更新校验的同名 `.sha256` 文件。

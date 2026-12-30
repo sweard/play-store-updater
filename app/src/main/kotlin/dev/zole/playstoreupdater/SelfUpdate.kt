@@ -11,6 +11,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.DigestInputStream
 import java.security.DigestOutputStream
 import java.security.MessageDigest
 
@@ -80,16 +81,70 @@ internal object SelfUpdate {
         throw IOException("下载跳转次数过多。")
     }
 
-    fun download(context: Context, tag: String): Intent {
+    private val cachedName = Regex("""tool-(v[0-9]+\.[0-9]+\.[0-9]+)-([0-9a-f]{64})\.apk""")
+
+    private fun directory(context: Context) = File(context.cacheDir, "self-update")
+
+    fun cleanInstalled(context: Context) {
+        val files = directory(context).listFiles() ?: return
+        val pm = context.packageManager
+        val installed = pm.getPackageInfo(context.packageName, 0).longVersionCode
+        for (file in files) {
+            if (!file.name.startsWith("tool-") || file.extension != "apk") continue
+            // Older releases used random names. Compare the actual package version.
+            val archive = pm.getPackageArchiveInfo(file.path, 0) ?: continue
+            if (archive.packageName == context.packageName && archive.longVersionCode <= installed) {
+                file.delete()
+            }
+        }
+    }
+
+    fun cachedTag(context: Context): String? = directory(context).listFiles()?.firstNotNullOfOrNull {
+        cachedName.matchEntire(it.name)?.groupValues?.get(1)
+    }
+
+    private fun MessageDigest.hex() = digest().joinToString("") { "%02x".format(it) }
+
+    private fun cachedApk(context: Context, tag: String): File? {
+        for (file in directory(context).listFiles().orEmpty()) {
+            val match = cachedName.matchEntire(file.name) ?: continue
+            if (match.groupValues[1] != tag) continue
+            try {
+                if (file.length() !in 1..MAX_APK) throw IOException("缓存大小无效。")
+                val digest = MessageDigest.getInstance("SHA-256")
+                DigestInputStream(file.inputStream(), digest).use { input ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (input.read(buffer) != -1) {
+                        if (Thread.currentThread().isInterrupted) throw InterruptedException()
+                    }
+                }
+                if (digest.hex() != match.groupValues[2]) throw IOException("缓存校验失败。")
+                verify(context, file, tag)
+                return file
+            } catch (_: IOException) {
+                file.delete()
+            }
+        }
+        return null
+    }
+
+    fun installIntent(context: Context, tag: String): Intent {
+        val file = cachedApk(context, tag) ?: download(context, tag)
+        val uri = FileProvider.getUriForFile(context, context.packageName + ".updates", file)
+        return Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+
+    private fun download(context: Context, tag: String): File {
         val url = "$RELEASES/download/$tag/PlayStoreUpdater-$tag.apk"
         val checksum = ByteArrayOutputStream()
         fetch("$url.sha256") { input -> MirrorClient.transfer(input, checksum, 256L) }
         val expected = checksum.toString("US-ASCII").trim()
         if (!expected.matches(Regex("[0-9a-f]{64}"))) throw IOException("发布包校验值无效。")
-        val directory = File(context.cacheDir, "self-update")
+        val directory = directory(context)
         directory.mkdirs()
-        directory.listFiles()?.forEach { it.delete() }
-        val file = File.createTempFile("tool-", ".apk", directory)
+        val file = File.createTempFile("tool-", ".part", directory)
         try {
             val digest = MessageDigest.getInstance("SHA-256")
             fetch(url) { input ->
@@ -97,16 +152,15 @@ internal object SelfUpdate {
                     MirrorClient.transfer(input, output, MAX_APK)
                 }
             }
-            val hash = digest.digest().joinToString("") { "%02x".format(it) }
-            if (hash != expected) throw IOException("APK 文件校验失败。")
+            if (digest.hex() != expected) throw IOException("APK 文件校验失败。")
             verify(context, file, tag)
-            val uri = FileProvider.getUriForFile(context, context.packageName + ".updates", file)
-            return Intent(Intent.ACTION_VIEW)
-                .setDataAndType(uri, "application/vnd.android.package-archive")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        } catch (error: Exception) {
+            val ready = File(directory, "tool-$tag-$expected.apk")
+            if (!file.renameTo(ready)) throw IOException("无法保存工具更新包。")
+            directory.listFiles()?.filter { it != ready && it.name.startsWith("tool-") && it.extension == "apk" }
+                ?.forEach { it.delete() }
+            return ready
+        } finally {
             file.delete()
-            throw error
         }
     }
 
@@ -114,7 +168,10 @@ internal object SelfUpdate {
         val pm = context.packageManager
         val flags = PackageManager.GET_SIGNING_CERTIFICATES
         val current = pm.getPackageInfo(context.packageName, flags)
-        val apk = pm.getPackageArchiveInfo(file.path, flags) ?: throw IOException("无法解析更新包。")
+        // Android 10 only collects archive certificates when GET_SIGNATURES is also set.
+        @Suppress("DEPRECATION")
+        val archiveFlags = flags or PackageManager.GET_SIGNATURES
+        val apk = pm.getPackageArchiveInfo(file.path, archiveFlags) ?: throw IOException("无法解析更新包。")
         if (apk.packageName != context.packageName || "v${apk.versionName}" != tag ||
             apk.longVersionCode <= current.longVersionCode || (apk.applicationInfo?.minSdkVersion ?: Int.MAX_VALUE) > Build.VERSION.SDK_INT
         ) throw IOException("更新包与本机应用或系统版本不匹配。")

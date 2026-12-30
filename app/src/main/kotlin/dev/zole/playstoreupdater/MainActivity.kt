@@ -63,7 +63,10 @@ class MainActivity : ComponentActivity() {
         active = WeakReference(this)
         archive = File(filesDir, "update.apkm")
         temporary = File(filesDir, "update.part")
-        worker.execute { PlayBundle.cleanInterruptedWork(temporary, cacheDir) }
+        worker.execute {
+            SelfUpdate.cleanInstalled(applicationContext)
+            PlayBundle.cleanInterruptedWork(temporary, cacheDir)
+        }
         mirror = MirrorClient(WebSettings.getDefaultUserAgent(this))
         val previousResult = reconcileInstallResult(refreshInstalled(), showCorrection = false)
         if (previousResult != null) setStatus(previousResult)
@@ -106,11 +109,20 @@ class MainActivity : ComponentActivity() {
         screen = screen.copy(toolBusy = true, toolMessage = "正在检查 GitHub 正式版…", toolRelease = null)
         worker.execute {
             try {
-                val release = SelfUpdate.check()
+                val cached = SelfUpdate.cachedTag(applicationContext)
+                val release = try {
+                    SelfUpdate.check()
+                } catch (error: IOException) {
+                    cached ?: throw error
+                }
                 post {
-                    val result = release?.let { "发现工具新版本 $it，是否下载并安装？" }
-                        ?: "当前工具已是最新版本。"
-                    screen = screen.copy(toolBusy = false, toolMessage = result, toolRelease = release)
+                    val reusable = release != null && release == cached
+                    val result = when {
+                        release == null -> "当前工具已是最新版本。"
+                        reusable -> "工具 $release 的安装包已保留，是否重新安装？"
+                        else -> "发现工具新版本 $release，是否下载并安装？"
+                    }
+                    screen = screen.copy(toolBusy = false, toolMessage = result, toolRelease = release, toolCached = reusable)
                 }
             } catch (error: Exception) {
                 toolError("检查工具更新失败", error)
@@ -135,10 +147,11 @@ class MainActivity : ComponentActivity() {
 
     private fun downloadTool() {
         val release = screen.toolRelease ?: return
-        screen = screen.copy(toolBusy = true, toolMessage = "正在下载并校验工具 $release…")
+        val message = if (screen.toolCached) "正在重新校验工具 $release…" else "正在下载并校验工具 $release…"
+        screen = screen.copy(toolBusy = true, toolMessage = message)
         worker.execute {
             try {
-                val install = SelfUpdate.download(applicationContext, release)
+                val install = SelfUpdate.installIntent(applicationContext, release)
                 post {
                     screen = screen.copy(toolBusy = false)
                     if (visible) {
