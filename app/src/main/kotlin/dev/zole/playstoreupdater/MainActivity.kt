@@ -37,6 +37,16 @@ class MainActivity : ComponentActivity() {
         if (uri != null && !screen.busy) importFile(uri)
     }
 
+    private val allowToolInstallation = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (screen.toolRelease != null && !screen.toolBusy) {
+            if (packageManager.canRequestPackageInstalls()) {
+                downloadTool()
+            } else {
+                screen = screen.copy(toolMessage = "请先允许此工具安装应用。", toolRelease = null)
+            }
+        }
+    }
+
     private val allowInstallation = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (ready != null && !screen.busy) {
             if (packageManager.canRequestPackageInstalls()) {
@@ -66,6 +76,9 @@ class MainActivity : ComponentActivity() {
                 onInstall = ::requestInstall,
                 onImport = ::openFilePicker,
                 onOpenSource = ::openSource,
+                onCheckTool = ::checkTool,
+                onDownloadTool = ::requestToolUpdate,
+                onDismissTool = { screen = screen.copy(toolMessage = null, toolRelease = null) },
             )
         }
     }
@@ -86,6 +99,71 @@ class MainActivity : ComponentActivity() {
         if (active.get() === this) active.clear()
         worker.shutdownNow()
         super.onDestroy()
+    }
+
+    private fun checkTool() {
+        if (screen.busy || screen.toolBusy) return
+        screen = screen.copy(toolBusy = true, toolMessage = "正在检查 GitHub 正式版…", toolRelease = null)
+        worker.execute {
+            try {
+                val release = SelfUpdate.check()
+                post {
+                    val result = release?.let { "发现工具新版本 $it，是否下载并安装？" }
+                        ?: "当前工具已是最新版本。"
+                    screen = screen.copy(toolBusy = false, toolMessage = result, toolRelease = release)
+                }
+            } catch (error: Exception) {
+                toolError("检查工具更新失败", error)
+            }
+        }
+    }
+
+    private fun requestToolUpdate() {
+        if (screen.busy || screen.toolBusy || screen.toolRelease == null) return
+        if (packageManager.canRequestPackageInstalls()) {
+            downloadTool()
+            return
+        }
+        try {
+            allowToolInstallation.launch(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", packageName, null)),
+            )
+        } catch (error: ActivityNotFoundException) {
+            toolError("无法打开安装权限设置", error)
+        }
+    }
+
+    private fun downloadTool() {
+        val release = screen.toolRelease ?: return
+        screen = screen.copy(toolBusy = true, toolMessage = "正在下载并校验工具 $release…")
+        worker.execute {
+            try {
+                val install = SelfUpdate.download(applicationContext, release)
+                post {
+                    screen = screen.copy(toolBusy = false)
+                    if (visible) {
+                        try {
+                            startActivity(install)
+                            screen = screen.copy(toolMessage = null, toolRelease = null)
+                        } catch (error: ActivityNotFoundException) {
+                            toolError("无法打开系统安装器", error)
+                        } catch (error: SecurityException) {
+                            toolError("安装权限受限", error)
+                        }
+                    } else {
+                        screen = screen.copy(toolMessage = "请在前台重新发起工具更新。")
+                    }
+                }
+            } catch (error: Exception) {
+                toolError("工具更新失败", error)
+            }
+        }
+    }
+
+    private fun toolError(stage: String, error: Exception) {
+        post {
+            screen = screen.copy(toolBusy = false, toolRelease = null, toolMessage = "$stage。\n${error.localizedMessage.orEmpty()}")
+        }
     }
 
     private fun checkForUpdate() {

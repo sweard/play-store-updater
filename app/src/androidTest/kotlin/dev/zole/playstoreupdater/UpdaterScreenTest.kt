@@ -18,6 +18,7 @@ class UpdaterScreenTest {
 
     @Test
     fun firstInstallUsesInstallLabelsAndInvokesActions() {
+        var toolChecked = false
         var checked = false
         var installRequested = false
         compose.setContent {
@@ -30,12 +31,17 @@ class UpdaterScreenTest {
                 onInstall = { installRequested = true },
                 onImport = {},
                 onOpenSource = {},
+                onCheckTool = { toolChecked = true },
+                onDownloadTool = {},
+                onDismissTool = {},
             )
         }
         compose.onNodeWithText("未安装 Google Play 商店").assertIsDisplayed()
+        compose.onNodeWithText("检查工具更新").assertIsDisplayed().performClick()
         compose.onNodeWithText("检查并下载安装包").performClick()
         compose.onNodeWithText("安装 Google Play").performClick()
         compose.runOnIdle {
+            assertTrue(toolChecked)
             assertTrue(checked)
             assertTrue(installRequested)
         }
@@ -55,8 +61,12 @@ class UpdaterScreenTest {
                 onInstall = {},
                 onImport = {},
                 onOpenSource = {},
+                onCheckTool = {},
+                onDownloadTool = {},
+                onDismissTool = {},
             )
         }
+        compose.onNodeWithText("检查工具更新").assertIsNotEnabled()
         compose.onNodeWithText("检查并下载更新").assertIsNotEnabled()
         compose.onNodeWithText("安装更新").assertIsNotEnabled()
         compose.onNodeWithText("导入 APKM 文件").assertIsNotEnabled()

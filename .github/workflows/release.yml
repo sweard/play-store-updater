@@ -2,6 +2,8 @@ name: Publish Android release
 
 on:
   push:
+    branches: [master]
+    paths: ['app/build.gradle']
     tags:
       - 'v[0-9]*'
   workflow_dispatch:
@@ -16,27 +18,66 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+          TAG_INPUT: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag="$TAG_INPUT"
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/master ]]; then
+            previous=$(git show "$BEFORE:app/build.gradle")
+            old_version=$(awk '/^ +versionName / {print $2}' <<< "$previous")
+            version=$(awk '/^ +versionName / {print $2}' app/build.gradle)
+            if [[ "$old_version" == "$version" ]]; then exit 0; fi
+            old_code=$(awk '/^ +versionCode / {print $2}' <<< "$previous")
+            code=$(awk '/^ +versionCode / {print $2}' app/build.gradle)
+            if [[ ! "$code" =~ ^[0-9]+$ || ! "$old_code" =~ ^[0-9]+$ ]] || (( code <= old_code )); then
+              echo "::error::Increase versionCode when bumping versionName."
+              exit 1
+            fi
+            tag="v${version//\'/}"
+            if [[ "$(printf '%s\n' "$old_version" "$version" | sort -V | tail -1)" != "$version" ]]; then
+              echo "::error::versionName must increase."
+              exit 1
+            fi
+            if git show-ref --verify --quiet "refs/tags/$tag"; then
+              echo "::error::Release tag already exists."
+              exit 1
+            fi
+          fi
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a stable version tag like v1.0.6."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   release:
+    needs: version
+    if: needs.version.outputs.tag != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
       contents: write
     env:
-      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      RELEASE_TAG: ${{ needs.version.outputs.tag }}
     steps:
-      - name: Validate release tag
-        shell: bash
-        run: |
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9][A-Za-z0-9._+-]*$ ]] ||
-             ! git check-ref-format "refs/tags/$RELEASE_TAG"; then
-            echo "::error::Enter an existing version tag such as v1.0.5."
-            exit 1
-          fi
-
-      - name: Check out the tagged source
+      - name: Check out the release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ env.RELEASE_TAG }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.sha }}
           persist-credentials: false
 
       - name: Set up JDK 17
@@ -72,7 +113,7 @@ jobs:
           trap 'rm -f "$ANDROID_RELEASE_KEYSTORE"' EXIT
           printf '%s' "$ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_RELEASE_KEYSTORE"
           unset ANDROID_RELEASE_KEYSTORE_BASE64
-          ./gradlew --no-daemon :app:assembleRelease
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
 
       - name: Verify APK and version
         shell: bash
@@ -84,13 +125,25 @@ jobs:
             echo "::error::Release tag $RELEASE_TAG must match the APK version v$version."
             exit 1
           fi
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$output/app-release.apk"
-          cp "$output/app-release.apk" "$RUNNER_TEMP/PlayStoreUpdater-$RELEASE_TAG.apk"
+          signer=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$output/app-release.apk" |
+            awk '/certificate SHA-256 digest:/ {print $NF}')
+          if [[ "$signer" != "87bf979b7ff7e1b816891f6d63ce9d4afa935ea2c4933262b1a8e58a4f10a5b9" ]]; then
+            echo "::error::Unexpected APK signing certificate."
+            exit 1
+          fi
+          apk="$RUNNER_TEMP/PlayStoreUpdater-$RELEASE_TAG.apk"
+          cp "$output/app-release.apk" "$apk"
+          sha256sum "$apk" | cut -d' ' -f1 > "$apk.sha256"
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/PlayStoreUpdater-$RELEASE_TAG.apk" \
-            --verify-tag --generate-notes --title "Play 商店更新 $RELEASE_TAG"
+          tag_args=(--verify-tag)
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/master ]]; then
+            tag_args=(--target "$GITHUB_SHA")
+          fi
+          apk="$RUNNER_TEMP/PlayStoreUpdater-$RELEASE_TAG.apk"
+          gh release create "$RELEASE_TAG" "$apk" "$apk.sha256" \
+            "${tag_args[@]}" --generate-notes --title "Play 商店更新 $RELEASE_TAG"

@@ -12,6 +12,10 @@
 
 Google Play 商店的包名为 `com.android.vending`。安装后能否登录和正常使用，取决于设备本身的 Google Play 服务和系统兼容性。
 
+## 检查工具更新
+
+点击首页右上角的 **检查工具更新**，从 [GitHub Releases](https://github.com/sweard/play-store-updater/releases/latest) 查询本工具的最新正式版。发现新版本后，点击 **下载并安装**。工具会核对 APK 的 SHA-256、包名、版本、最低系统要求和签名，再由 Android 系统弹出安装确认界面。
+
 ## 选包规则
 
 1. 从 APKMirror 的 Google Play Store 列表取最高的发布版本。
@@ -48,17 +52,14 @@ Google Play 商店的包名为 `com.android.vending`。安装后能否登录和�
 
 后续版本请沿用同一个发布签名密钥。发布签名与之前安装的本地调试版签名不同时，Android 会拒绝覆盖安装。
 
-将发布所需改动提交到 GitHub 后，推送与 `app/build.gradle` 中 `versionName` 对应的标签。例如版本为 `1.0.5` 时运行如下命令。
+在 `app/build.gradle` 中同时递增 `versionCode` 和 `versionName`（格式为 `主版本.次版本.修订号`）。推送到 `master` 后，工作流会自动创建对应的版本标签并发布 GitHub Release。工作流会核对 APK 的版本和发布证书 SHA-256 指纹。
 
-```bash
-git tag v1.0.5
-git push origin v1.0.5
-```
+也可以手动推送对应的版本标签触发发布。
 
 如果标签已经推送，在 GitHub Actions 打开 **Publish Android release**，从默认分支运行工作流并输入标签名。也可以在项目根目录运行以下命令。
 
 ```bash
-gh workflow run release.yml --ref master -f tag=v1.0.5
+gh workflow run release.yml --ref master -f tag=v1.0.6
 ```
 
-工作流会构建并校验签名后的 R8 APK，创建带发布说明的 GitHub Release，并附上 `PlayStoreUpdater-v1.0.5.apk`。
+工作流会构建并校验签名后的 R8 APK，创建带发布说明的 GitHub Release，并附上 `PlayStoreUpdater-v1.0.6.apk` 和供应用内更新校验的同名 `.sha256` 文件。

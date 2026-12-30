@@ -14,8 +14,8 @@ android {
         applicationId 'dev.zole.playstoreupdater'
         minSdk 28
         targetSdk 36
-        versionCode 6
-        versionName '1.0.5'
+        versionCode 7
+        versionName '1.0.6'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     signingConfigs {
@@ -41,6 +41,7 @@ android {
     }
     buildFeatures {
         compose true
+        buildConfig true
     }
 }
 
@@ -53,6 +54,7 @@ kotlin {
 dependencies {
     def composeBom = platform('androidx.compose:compose-bom:2025.10.01')
     implementation composeBom
+    implementation 'androidx.core:core:1.15.0'
     implementation 'androidx.activity:activity-compose:1.10.1'
     implementation 'androidx.compose.foundation:foundation'
     implementation 'androidx.compose.material3:material3'
@@ -61,6 +63,7 @@ dependencies {
 
     debugImplementation 'androidx.compose.ui:ui-tooling'
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
+    testImplementation 'junit:junit:4.13.2'
     androidTestImplementation composeBom
     androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
     androidTestImplementation 'androidx.test:runner:1.6.2'
